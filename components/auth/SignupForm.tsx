@@ -21,7 +21,7 @@ const signupSchema = z.object({
 });
 
 export function SignupForm() {
-  const { signUp, isLoading, error } = useAuthStore();
+  const { signUp, isLoading } = useAuthStore();
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -55,11 +55,6 @@ export function SignupForm() {
         <CardDescription>Enter your details to get started</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {error && (
-          <div className="bg-destructive/10 border-destructive/30 rounded-md border p-4">
-            <p className="text-destructive text-sm font-medium">{error}</p>
-          </div>
-        )}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -67,6 +62,11 @@ export function SignupForm() {
                 name="firstName"
                 placeholder="First Name"
                 disabled={isLoading}
+                onChange={() => {
+                  if (formErrors.firstName) {
+                    setFormErrors(prev => ({ ...prev, firstName: "" }));
+                  }
+                }}
               />
               {formErrors.firstName && (
                 <p className="text-destructive px-2 text-sm">
@@ -79,6 +79,11 @@ export function SignupForm() {
                 name="lastName"
                 placeholder="Last Name"
                 disabled={isLoading}
+                onChange={() => {
+                  if (formErrors.lastName) {
+                    setFormErrors(prev => ({ ...prev, lastName: "" }));
+                  }
+                }}
               />
               {formErrors.lastName && (
                 <p className="text-destructive px-2 text-sm">
@@ -93,6 +98,11 @@ export function SignupForm() {
               type="email"
               placeholder="Email"
               disabled={isLoading}
+              onChange={() => {
+                if (formErrors.email) {
+                  setFormErrors(prev => ({ ...prev, email: "" }));
+                }
+              }}
             />
             {formErrors.email && (
               <p className="text-destructive px-2 text-sm">
@@ -106,6 +116,11 @@ export function SignupForm() {
               type="password"
               placeholder="Password"
               disabled={isLoading}
+              onChange={() => {
+                if (formErrors.password) {
+                  setFormErrors(prev => ({ ...prev, password: "" }));
+                }
+              }}
             />
             {formErrors.password && (
               <p className="text-destructive px-2 text-sm">

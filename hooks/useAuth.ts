@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist, devtools } from "zustand/middleware";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import authService from "@/services/authService";
 
 interface User {
   id: string;
@@ -14,6 +15,7 @@ interface AuthState {
   user: User | null;
   isLoading: boolean;
   error: string | null;
+  isLoggedIn: boolean;
 
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (
@@ -30,12 +32,14 @@ export const useAuthStore = create<AuthState>()(
     persist(
       (set, get) => ({
         user: null,
-        isLoading: true,
+        isLoading: false,
         error: null,
+        isLoggedIn: false,
 
         signIn: async (email, password) => {
           set({ isLoading: true, error: null });
           try {
+            // Authenticate with Supabase
             const { data, error } = await supabase.auth.signInWithPassword({
               email,
               password,
@@ -51,14 +55,17 @@ export const useAuthStore = create<AuthState>()(
                   lastName: data.user.user_metadata?.last_name as string,
                 },
                 isLoading: false,
+                isLoggedIn: true,
               });
               toast.success("Welcome back!", {
                 description: "Logged in successfully",
               });
             }
-          } catch (error: any) {
-            set({ error: error.message, isLoading: false });
-            toast.error("Error", { description: error.message });
+          } catch (error: unknown) {
+            const errorMessage =
+              error instanceof Error ? error.message : "Unknown error";
+            set({ error: errorMessage, isLoading: false });
+            toast.error("Error", { description: errorMessage });
             throw error;
           }
         },
@@ -66,26 +73,53 @@ export const useAuthStore = create<AuthState>()(
         signUp: async (email, password, firstName, lastName) => {
           set({ isLoading: true, error: null });
           try {
+            // Authenticate with Supabase
             const { data, error } = await supabase.auth.signUp({
               email,
               password,
               options: { data: { first_name: firstName, last_name: lastName } },
             });
             if (error) throw error;
-            set({ isLoading: false });
+
+            // Register user in NestJS backend (required for backend database)
+            if (data.user) {
+              try {
+                await authService.registerUser({
+                  email,
+                  supabaseUserId: data.user.id,
+                  firstName,
+                  lastName,
+                });
+              } catch (backendError: unknown) {
+                console.error(
+                  "Failed to register user in backend:",
+                  backendError,
+                );
+                // We don't throw here to avoid blocking the signup flow
+                // The user can still use Supabase authentication
+                toast.warning("Note", {
+                  description:
+                    "Account created but backend sync failed. Some features may be limited.",
+                });
+              }
+            }
+
+            set({ isLoading: false, isLoggedIn: true });
             toast.success("Success", {
               description: "Check your email to confirm!",
             });
-          } catch (error: any) {
-            set({ error: error.message, isLoading: false });
-            toast.error("Error", { description: error.message });
+          } catch (error: unknown) {
+            const errorMessage =
+              error instanceof Error ? error.message : "Unknown error";
+            set({ error: errorMessage, isLoading: false });
+            toast.error("Error", { description: errorMessage });
             throw error;
           }
         },
 
         signOut: async () => {
           await supabase.auth.signOut();
-          set({ user: null, isLoading: false });
+          set({ user: null, isLoading: false, isLoggedIn: false });
           toast.info("Logged out");
         },
       }),

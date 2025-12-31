@@ -19,7 +19,7 @@ const loginSchema = z.object({
 });
 
 export function LoginForm() {
-  const { signIn, isLoading, error } = useAuthStore();
+  const { signIn, isLoading } = useAuthStore();
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -47,11 +47,6 @@ export function LoginForm() {
         <CardDescription>Sign in to your account to continue</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {error && (
-          <div className="bg-destructive/10 border-destructive/30 rounded-md border p-4">
-            <p className="text-destructive text-sm font-medium">{error}</p>
-          </div>
-        )}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Input
@@ -59,6 +54,11 @@ export function LoginForm() {
               type="email"
               placeholder="Enter your email"
               disabled={isLoading}
+              onChange={() => {
+                if (formErrors.email) {
+                  setFormErrors(prev => ({ ...prev, email: "" }));
+                }
+              }}
             />
             {formErrors.email && (
               <p className="text-destructive px-2 text-sm">
@@ -72,6 +72,11 @@ export function LoginForm() {
               type="password"
               placeholder="Enter your password"
               disabled={isLoading}
+              onChange={() => {
+                if (formErrors.password) {
+                  setFormErrors(prev => ({ ...prev, password: "" }));
+                }
+              }}
             />
             {formErrors.password && (
               <p className="text-destructive px-2 text-sm">

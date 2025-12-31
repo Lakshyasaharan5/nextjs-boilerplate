@@ -1,0 +1,23 @@
+/* Custom container styles to fix the large space on the right */
+.container {
+  width: 100%;
+  max-width: 1024px !important; /* Reduced max-width to fix the large space */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
