@@ -34,6 +34,7 @@ export default function Navbar() {
                 {user.email}
               </span>
               <Button
+                size="sm"
                 variant="outline"
                 onClick={() => {
                   signOut();
@@ -45,10 +46,10 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Button variant="outline" onClick={() => router.push("/signin")}>
+              <Button size="sm" variant="outline" onClick={() => router.push("/signin")}>
                 Sign In
               </Button>
-              <Button onClick={() => router.push("/signup")}>Sign Up</Button>
+              <Button size="sm" onClick={() => router.push("/signup")}>Sign Up</Button>
             </>
           )}
         </div>
