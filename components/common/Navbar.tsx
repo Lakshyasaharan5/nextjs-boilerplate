@@ -10,8 +10,8 @@ export default function Navbar() {
   const router = useRouter();
   
   return (
-    <nav className="border-border bg-background/95 supports-backdrop-filter:bg-background/60 border-b backdrop-blur">
-      <div className="container flex h-16 items-center justify-between">
+    <nav className="border-border bg-background/95 supports-backdrop-filter:bg-background/60 border-b backdrop-blur sticky top-0">
+      <div className="container flex h-14 items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/" className="text-xl font-bold">
             SamX<span className="text-primary">Codes</span>
