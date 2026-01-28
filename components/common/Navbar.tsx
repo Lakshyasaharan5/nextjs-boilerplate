@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuthStore } from "@/hooks/useAuth";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
+import ThemeToggle from "../ui/theme-toggle";
 
 export default function Navbar() {
   const { user, signOut, isLoggedIn } = useAuthStore();
@@ -52,6 +53,7 @@ export default function Navbar() {
               <Button size="sm" onClick={() => router.push("/signup")}>Sign Up</Button>
             </>
           )}
+          <ThemeToggle />
         </div>
       </div>
     </nav>
